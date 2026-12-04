@@ -190,10 +190,10 @@
 
 <div class="abertura">
   <div class="abertura-in">
-    <p class="rotulo">Reunião com os pioneiros · 2025-2026</p>
-    <h1>Guia de estudo – Reunião com os pioneiros</h1>
-    <p class="intro">Esta reunião é uma recapitulação da reunião especial com os pioneiros e missionários em campo de 2025-2026, realizada em conjunto com a assembleia de circuito.</p>
-    <p class="destaque">Fique à vontade para trazer suas anotações dessa reunião.</p>
+    <p class="rotulo" id="gRotulo">Reunião com os pioneiros · 2025-2026</p>
+    <h1 id="gTitulo">Guia de estudo – Reunião com os pioneiros</h1>
+    <p class="intro" id="gIntro">Esta reunião é uma recapitulação da reunião especial com os pioneiros e missionários em campo de 2025-2026, realizada em conjunto com a assembleia de circuito.</p>
+    <p class="destaque" id="gDestaque">Fique à vontade para trazer suas anotações dessa reunião.</p>
   </div>
 </div>
 
@@ -213,7 +213,7 @@
   </nav>
   <div class="pontos" id="pontos"></div>
 
-  <p class="rodape">Toque nas referências para abrir o texto bíblico ou a publicação. As respostas ficam salvas só neste aparelho; use “Baixar PDF” para guardar ou enviar uma cópia.</p>
+  <p class="rodape">Toque nas referências para abrir o texto bíblico ou a publicação. As respostas ficam salvas só neste aparelho; use “Baixar PDF” para guardar ou enviar uma cópia. · <a href="editar.html">Editar guia</a></p>
 </main>
 
 <div class="acoes">
@@ -228,49 +228,25 @@
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script>
-// Links: textos bíblicos e publicações abrem no jw.org (o "finder" redireciona para o lugar certo)
-const BIBLIA = (cod, texto) => ({ t: texto, u: `https://www.jw.org/finder?wtlocale=T&prefer=lang&pub=nwtsty&bible=${cod}` });
-const PUB = (q, texto) => ({ t: texto, u: `https://www.jw.org/finder?wtlocale=T&${q}` });
-const W2503 = (t) => PUB("pub=w&issue=202503", t);
-const W2005 = (t) => PUB("pub=w&issue=202005", t);
-const LMD = (t) => PUB("pub=lmd", t);
+<script src="guia-dados.js"></script>
+<script type="module">
+// conteúdo publicado pelos editores (ou a última cópia guardada, sem internet)
+const G = await GuiaDados.carregar();
+const GUIA = G.temas.map((t) => ({
+  tema: t.tema,
+  perguntas: t.perguntas.map((q) => ({
+    p: q.p, nota: q.nota || "",
+    r: (q.refs || []).map((r) => ({ t: r.texto || GuiaDados.textoSugerido(r), u: GuiaDados.linkDe(r) })).filter((r) => r.t),
+  })),
+}));
+for (const [id, campo] of [["gRotulo", "rotulo"], ["gTitulo", "titulo"], ["gIntro", "intro"], ["gDestaque", "destaque"]]) {
+  const el = document.getElementById(id);
+  el.textContent = G[campo] || "";
+  el.hidden = !G[campo];
+}
+document.title = G.titulo || document.title;
 
-const GUIA = [
-  { tema: "Brandura e humildade", perguntas: [
-    { p: "Mesmo quando as pessoas parecem não nos ouvir, como nossa brandura e humildade podem ajudar a atraí-las à verdade?",
-      r: [W2503("w25.03 16 § 7"), LMD("Ame as Pessoas — Faça Discípulos, lição 4, ponto 5")] },
-  ]},
-  { tema: "Paz na congregação", perguntas: [
-    { p: "Como a congregação se beneficia quando tomamos a iniciativa de resolver conflitos de forma humilde?",
-      r: [BIBLIA("40005023-40005024", "Mateus 5:23, 24"), W2005("w20.05 19 § 5")] },
-    { p: "Por que é importante restaurar a paz rapidamente?" },
-  ]},
-  { tema: "Força interior", perguntas: [
-    { p: "Por que a brandura é um sinal de força interior?", r: [BIBLIA("55002024-55002025", "2 Timóteo 2:24, 25")] },
-    { p: "Quando somos insultados ou perseguidos, como a humildade nos ajuda?",
-      r: [BIBLIA("60002021-60002023", "Leia 1 Pedro 2:21-23"), W2005("w20.05 18 §§ 8-10")] },
-  ]},
-  { tema: "Coisas mais importantes", perguntas: [
-    { p: "Que ajustes você fez para ‘se certificar de quais são as coisas mais importantes’?",
-      r: [BIBLIA("50001010", "Filipenses 1:10")],
-      nota: "Por exemplo: descansar o suficiente, manter a vida simples ou cumprir diligentemente sua designação." },
-    { p: "Como fazer isso tem reanimado você?" },
-  ]},
-  { tema: "Programação e estudos", perguntas: [
-    { p: "Como você tem ajustado sua programação para alcançar mais pessoas?" },
-    { p: "Como podemos manter nossos estudos bíblicos simples e agradáveis para os nossos estudantes e para nós mesmos?",
-      r: [LMD("Ame as Pessoas — Faça Discípulos, lição 11, ponto 3")] },
-  ]},
-  { tema: "Contentamento e perdão", perguntas: [
-    { p: "Como o contentamento nos ajuda a continuar ativos espiritualmente?",
-      r: [BIBLIA("40006011", "Mateus 6:11"), BIBLIA("54006006-54006007", "1 Timóteo 6:6, 7")] },
-    { p: "Depois de termos nos arrependido de erros do passado, por que é importante confiar na promessa de Jeová de nos perdoar de verdade?",
-      r: [BIBLIA("19130004", "Salmo 130:4"), BIBLIA("23055007", "Isaías 55:7")] },
-  ]},
-];
-
-const CHAVE = "guia-pioneiros-2026";
+const CHAVE = "guia-" + G.id;
 const $ = (id) => document.getElementById(id);
 const ler = () => { try { return JSON.parse(localStorage.getItem(CHAVE)) || {}; } catch { return {}; } };
 const gravar = (d) => { try { localStorage.setItem(CHAVE, JSON.stringify(d)); return true; } catch { return false; } };
@@ -302,16 +278,18 @@ for (const sec of GUIA) {
     const txt = document.createElement("span"); txt.textContent = q.p;
     lab.append(num, txt);
     div.append(lab);
-    if (q.r || q.nota) {
+    if (q.r.length || q.nota) {
       const r = document.createElement("p");
       r.className = "ref";
       (q.r || []).forEach((ref, i) => {
         if (i) { const sp = document.createElement("span"); sp.className = "sep"; sp.textContent = "; "; r.append(sp); }
-        const a = document.createElement("a");
-        a.href = ref.u; a.target = "_blank"; a.rel = "noopener"; a.textContent = ref.t;
-        r.append(a);
+        if (ref.u) {
+          const a = document.createElement("a");
+          a.href = ref.u; a.target = "_blank"; a.rel = "noopener"; a.textContent = ref.t;
+          r.append(a);
+        } else r.append(document.createTextNode(ref.t));
       });
-      if (q.nota) r.append(document.createTextNode((q.r ? " — " : "") + q.nota));
+      if (q.nota) r.append(document.createTextNode((q.r.length ? " — " : "") + q.nota));
       div.append(r);
     }
     const ta = document.createElement("textarea");
@@ -364,7 +342,8 @@ $("anterior").onclick = () => irPara(atual - 1);
 $("proxima").onclick = () => irPara(atual + 1);
 $("voltarInicio").onclick = () => irPara(0);
 // volta para o cartão onde a pessoa parou
-addEventListener("load", () => {
+const aoCarregar = (f) => (document.readyState === "complete" ? f() : addEventListener("load", f));
+aoCarregar(() => {
   let salvo = 0;
   try { salvo = parseInt(localStorage.getItem(CHAVE + "-cartao")) || 0; } catch {}
   if (emCarrossel() && salvo) irPara(salvo, false);
@@ -409,7 +388,7 @@ const refsTexto = (q) => [ (q.r || []).map((r) => r.t).join("; "), q.nota || "" 
 
 function textoRespostas() {
   const nome = $("nome").value.trim();
-  const linhas = ["*Guia de estudo – Reunião com os pioneiros*"];
+  const linhas = [`*${G.titulo}*`];
   if (nome) linhas.push("Nome: " + nome);
   for (const c of campos) linhas.push("", `*${c.n}. ${c.q.p}*`, c.ta.value.trim() || "(sem resposta)");
   return linhas.join("\n");
@@ -441,10 +420,10 @@ function baixarPDF() {
   doc.setFillColor(244, 244, 244); doc.rect(0, 0, 210, 12, "F");
   fonte(8, "bold", CINZA); doc.text("GUIA DE ESTUDO", M, 8);
   y = 22;
-  texto("Guia de estudo - Reunião com os pioneiros", 18, "bold", ESCURO, { depois: 3 });
+  texto(G.titulo, 18, "bold", ESCURO, { depois: 3 });
   const nome = $("nome").value.trim();
   if (nome) texto("Nome: " + nome, 11, "bold", AZUL, { depois: 2 });
-  texto("Recapitulação da reunião especial com os pioneiros e missionários em campo de 2025-2026, realizada em conjunto com a assembleia de circuito.", 10, "normal", CINZA, { depois: 6 });
+  if (G.intro) texto(G.intro, 10, "normal", CINZA, { depois: 6 });
 
   let temaAtual = "";
   for (const c of campos) {
@@ -494,10 +473,10 @@ function baixarPDF() {
   for (let i = 1; i <= total; i++) {
     doc.setPage(i); fonte(8, "normal", [150, 150, 150]);
     doc.setDrawColor(230, 230, 230); doc.line(M, ALT - 13, 210 - M, ALT - 13);
-    doc.text("Guia de estudo - Reunião com os pioneiros", M, ALT - 8);
+    doc.text(limpo(G.titulo).slice(0, 80), M, ALT - 8);
     doc.text(`Página ${i} de ${total}`, 210 - M, ALT - 8, { align: "right" });
   }
-  const arquivo = "guia-de-estudo-pioneiros" + (nome ? "-" + nome.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") : "") + ".pdf";
+  const arquivo = "guia-de-estudo-" + G.id + (nome ? "-" + nome.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") : "") + ".pdf";
   doc.save(arquivo);
   aviso("PDF baixado");
 }

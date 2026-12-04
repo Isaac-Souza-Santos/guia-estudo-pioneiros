@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editar guia de estudo</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="icone-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --fundo: #ffffff; --faixa: #f4f4f4; --texto: #333; --suave: #666; --link: #4a6da7; --linha: #d9d9d9;
+    --campo: #fff; --perigo: #b3261e; --ok: #3a7d44; --botao: #4a6da7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-tema="claro"]) {
+      --fundo: #1c1c1c; --faixa: #262626; --texto: #e4e4e4; --suave: #a8a8a8; --link: #8fa9d8; --linha: #3c3c3c;
+      --campo: #222; --perigo: #f2867d; --ok: #7cc489; --botao: #5b7fbd;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fundo); color: var(--texto); font: 15px/1.5 "Noto Sans", system-ui, Arial, sans-serif; }
+  a { color: var(--link); }
+  .topo { position: sticky; top: 0; z-index: 5; background: var(--fundo); border-bottom: 1px solid var(--linha); }
+  .topo-in { max-width: 860px; margin: 0 auto; padding: 12px 16px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .topo strong { font-size: 16px; }
+  .quem { margin-left: auto; font-size: 13px; color: var(--suave); }
+  main { max-width: 860px; margin: 0 auto; padding: 20px 16px 120px; }
+  h2 { font-size: 18px; margin: 28px 0 10px; }
+  .caixa { background: var(--faixa); border-radius: 8px; padding: 16px; margin: 0 0 14px; }
+  label.campo { display: block; margin: 0 0 12px; }
+  label.campo > span { display: block; font-size: 13px; font-weight: 600; color: var(--suave); margin-bottom: 4px; }
+  .dica { font-size: 12px; color: var(--suave); margin: 4px 0 0; }
+  input, textarea, select {
+    width: 100%; font: inherit; color: inherit; background: var(--campo);
+    border: 1px solid var(--linha); border-radius: 4px; padding: 8px 10px;
+  }
+  textarea { min-height: 70px; resize: vertical; field-sizing: content; }
+  input:focus, textarea:focus, select:focus { outline: 2px solid var(--link); outline-offset: 1px; border-color: transparent; }
+  button {
+    font: inherit; font-weight: 600; cursor: pointer; padding: 8px 14px; border-radius: 4px;
+    border: 1px solid var(--linha); background: var(--fundo); color: var(--link);
+  }
+  button.principal { background: var(--botao); border-color: var(--botao); color: #fff; }
+  button.perigo { color: var(--perigo); }
+  button.mini { padding: 4px 9px; font-size: 13px; }
+  button:disabled { opacity: .55; cursor: default; }
+  .linha { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .tema { border: 1px solid var(--linha); border-radius: 8px; margin: 0 0 18px; }
+  .tema-cab { display: flex; gap: 8px; align-items: center; padding: 10px 12px; background: var(--botao); border-radius: 8px 8px 0 0; }
+  .tema-cab input { font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+  .tema-cab button { background: transparent; color: #fff; border-color: rgba(255,255,255,.5); }
+  .tema-corpo { padding: 12px; }
+  .pergunta { background: var(--faixa); border-radius: 8px; padding: 12px; margin: 0 0 12px; }
+  .pergunta-cab { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .pergunta-cab b { color: var(--suave); }
+  .pergunta-cab .linha { margin-left: auto; }
+  .ref { display: grid; grid-template-columns: 150px 1fr auto; gap: 8px; align-items: start; padding: 8px 0; border-top: 1px dashed var(--linha); }
+  .ref-campos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .ref-campos .largo { grid-column: 1 / -1; }
+  .ref-campos .meio { grid-column: span 2; }
+  .ref-texto { grid-column: 2 / 3; }
+  .ref-link { font-size: 12px; word-break: break-all; }
+  .ref-link.ruim { color: var(--perigo); }
+  @media (max-width: 640px) {
+    .ref { grid-template-columns: 1fr auto; }
+    .ref > select { grid-column: 1 / 2; grid-row: 1; }
+    .ref > button { grid-column: 2; grid-row: 1; justify-self: end; }
+    .ref-corpo { grid-column: 1 / -1; }
+  }
+  .acoes { position: fixed; left: 0; right: 0; bottom: 0; background: var(--fundo); border-top: 1px solid var(--linha); z-index: 5; }
+  .acoes-in { max-width: 860px; margin: 0 auto; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .status { font-size: 13px; color: var(--suave); margin-right: auto; }
+  .status.pendente { color: var(--perigo); font-weight: 600; }
+  .entrar { max-width: 460px; margin: 60px auto; text-align: center; }
+  .entrar h1 { font-size: 24px; }
+  .google { display: inline-flex; align-items: center; gap: 10px; padding: 12px 20px; font-size: 16px; }
+  .erro { color: var(--perigo); }
+  .editores li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--linha); }
+  .editores ul { list-style: none; padding: 0; margin: 0 0 10px; }
+  .editores li span { flex: 1; word-break: break-all; }
+  .versoes li { display: flex; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--linha); font-size: 14px; }
+  .versoes ul { list-style: none; padding: 0; margin: 0; }
+  .versoes li span { flex: 1; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="topo-in">
+    <strong>✏️ Editar guia de estudo</strong>
+    <span class="quem" id="quem"></span>
+    <button class="mini" id="sair" hidden>Sair</button>
+  </div>
+</header>
+
+<!-- tela de entrada -->
+<div class="entrar" id="telaEntrar">
+  <h1>Editar o guia</h1>
+  <p>Entre com a sua conta Google. Só os e-mails autorizados conseguem editar.</p>
+  <button class="google" id="entrar">
+    <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+    Entrar com Google
+  </button>
+  <p class="erro" id="erroEntrar"></p>
+  <p><a href="./">← Voltar para o guia</a></p>
+</div>
+
+<!-- editor -->
+<main id="telaEditor" hidden>
+  <div class="caixa">
+    <label class="campo"><span>Título do guia</span><input data-campo="titulo"></label>
+    <label class="campo"><span>Linha de cima (rótulo)</span><input data-campo="rotulo" placeholder="Ex.: Reunião com os pioneiros · 2025-2026"></label>
+    <label class="campo"><span>Introdução</span><textarea data-campo="intro"></textarea></label>
+    <label class="campo"><span>Frase em destaque</span><input data-campo="destaque"></label>
+    <label class="campo"><span>Código do guia</span><input data-campo="id" pattern="[a-z0-9-]+">
+      <p class="dica">Use um código novo (ex.: <code>assembleia-2027</code>) quando for um <b>guia novo</b>: assim as respostas antigas das pessoas não se misturam com as perguntas novas. Para só corrigir este guia, não mude o código.</p>
+    </label>
+  </div>
+
+  <h2>Temas e perguntas</h2>
+  <div id="temas"></div>
+  <button id="novoTema">+ Novo tema</button>
+
+  <h2>Editores</h2>
+  <div class="caixa editores">
+    <p class="dica" style="margin-top:0">Quem está nesta lista entra com o Gmail e pode editar o guia. A conta dona (appsouzaisc@gmail.com) sempre pode.</p>
+    <ul id="listaEditores"></ul>
+    <div class="linha">
+      <input id="novoEditor" type="email" placeholder="email@gmail.com" style="flex:1;min-width:200px">
+      <button id="addEditor">Adicionar</button>
+    </div>
+  </div>
+
+  <h2>Versões anteriores</h2>
+  <div class="caixa versoes">
+    <p class="dica" style="margin-top:0">Cada vez que alguém salva, a versão fica guardada aqui. “Carregar” traz a versão para o editor; depois é só salvar.</p>
+    <ul id="listaVersoes"><li><span>Carregando…</span></li></ul>
+  </div>
+</main>
+
+<div class="acoes" id="barraAcoes" hidden>
+  <div class="acoes-in">
+    <span class="status" id="status">Tudo salvo</span>
+    <a href="./" target="_blank" rel="noopener"><button>Ver guia</button></a>
+    <button class="principal" id="salvar">Salvar e publicar</button>
+  </div>
+</div>
+
+<script src="guia-dados.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, addDoc, collection, getDocs, query, orderBy, limit, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const D = window.GuiaDados;
+const DONO = "appsouzaisc@gmail.com";
+const app = initializeApp(D.FIREBASE);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...filhos) => { const e = document.createElement(tag); Object.assign(e, props); e.append(...filhos); return e; };
+
+let G = null;          // guia em edição
+let editores = [];
+let pendente = false;
+let usuario = null;
+
+// ---------- entrar / sair ----------
+$("entrar").onclick = async () => {
+  $("erroEntrar").textContent = "";
+  const prov = new GoogleAuthProvider();
+  prov.setCustomParameters({ prompt: "select_account" });
+  try { await signInWithPopup(auth, prov); }
+  catch (e) {
+    if (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment") await signInWithRedirect(auth, prov);
+    else if (e.code === "auth/unauthorized-domain") $("erroEntrar").textContent = "Este endereço ainda não foi autorizado no Firebase (Authentication → Configurações → Domínios autorizados).";
+    else if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") $("erroEntrar").textContent = "Não foi possível entrar: " + e.code;
+  }
+};
+getRedirectResult(auth).catch(() => {});
+$("sair").onclick = () => { if (!pendente || confirm("Sair sem salvar as alterações?")) signOut(auth); };
+
+onAuthStateChanged(auth, async (u) => {
+  usuario = u;
+  $("quem").textContent = u ? u.email : "";
+  $("sair").hidden = !u;
+  if (!u) { mostrar(false); return; }
+  const email = (u.email || "").toLowerCase();
+  let pode = email === DONO;
+  try {
+    const s = await getDoc(doc(db, "config", "editores"));
+    editores = s.exists() ? (s.data().emails || []) : [];
+    pode = true; // só editores conseguem ler essa lista
+  } catch { /* sem permissão */ }
+  if (!pode) {
+    mostrar(false);
+    $("erroEntrar").textContent = `O e-mail ${u.email} não tem permissão para editar. Peça para um editor adicionar você.`;
+    return;
+  }
+  await abrirGuia();
+  mostrar(true);
+});
+
+function mostrar(editor) {
+  $("telaEntrar").hidden = editor;
+  $("telaEditor").hidden = !editor;
+  $("barraAcoes").hidden = !editor;
+}
+
+// ---------- carregar ----------
+async function abrirGuia() {
+  try {
+    const s = await getDoc(doc(db, "guias", "atual"));
+    G = s.exists() ? JSON.parse(s.data().json) : structuredClone(D.PADRAO);
+  } catch { G = structuredClone(D.PADRAO); }
+  renderTudo();
+  marcar(false);
+  carregarVersoes();
+}
+
+function marcar(p) {
+  pendente = p;
+  $("status").textContent = p ? "Alterações não salvas" : "Tudo salvo";
+  $("status").classList.toggle("pendente", p);
+}
+addEventListener("beforeunload", (e) => { if (pendente) { e.preventDefault(); e.returnValue = ""; } });
+
+// ---------- campos gerais ----------
+document.querySelectorAll("[data-campo]").forEach((inp) => {
+  inp.addEventListener("input", () => {
+    let v = inp.value;
+    if (inp.dataset.campo === "id") { v = v.toLowerCase().replace(/[^a-z0-9-]/g, "-"); }
+    G[inp.dataset.campo] = v;
+    marcar(true);
+  });
+});
+
+function renderTudo() {
+  document.querySelectorAll("[data-campo]").forEach((inp) => (inp.value = G[inp.dataset.campo] || ""));
+  renderTemas();
+  renderEditores();
+}
+
+// ---------- temas, perguntas, referências ----------
+const mover = (lista, i, d) => { const j = i + d; if (j < 0 || j >= lista.length) return; [lista[i], lista[j]] = [lista[j], lista[i]]; };
+
+function renderTemas() {
+  const box = $("temas");
+  box.replaceChildren();
+  let num = 0;
+  G.temas.forEach((t, it) => {
+    const nome = el("input", { value: t.tema, placeholder: "Nome do tema", oninput: (e) => { t.tema = e.target.value; marcar(true); } });
+    const cab = el("div", { className: "tema-cab" }, nome,
+      el("button", { className: "mini", title: "Subir tema", textContent: "↑", disabled: it === 0, onclick: () => { mover(G.temas, it, -1); renderTemas(); marcar(true); } }),
+      el("button", { className: "mini", title: "Descer tema", textContent: "↓", disabled: it === G.temas.length - 1, onclick: () => { mover(G.temas, it, 1); renderTemas(); marcar(true); } }),
+      el("button", { className: "mini", title: "Apagar tema", textContent: "✕", onclick: () => {
+        if (confirm(`Apagar o tema “${t.tema || "sem nome"}” e as ${t.perguntas.length} pergunta(s) dele?`)) { G.temas.splice(it, 1); renderTemas(); marcar(true); }
+      } }));
+    const corpo = el("div", { className: "tema-corpo" });
+    t.perguntas.forEach((q, iq) => { num++; corpo.append(renderPergunta(t, q, iq, num)); });
+    corpo.append(el("button", { textContent: "+ Pergunta", onclick: () => { t.perguntas.push({ p: "", refs: [] }); renderTemas(); marcar(true); } }));
+    box.append(el("div", { className: "tema" }, cab, corpo));
+  });
+}
+
+function renderPergunta(t, q, iq, num) {
+  q.refs = q.refs || [];
+  const cab = el("div", { className: "pergunta-cab" }, el("b", { textContent: `Pergunta ${num}` }),
+    el("div", { className: "linha" },
+      el("button", { className: "mini", textContent: "↑", title: "Subir", disabled: iq === 0, onclick: () => { mover(t.perguntas, iq, -1); renderTemas(); marcar(true); } }),
+      el("button", { className: "mini", textContent: "↓", title: "Descer", disabled: iq === t.perguntas.length - 1, onclick: () => { mover(t.perguntas, iq, 1); renderTemas(); marcar(true); } }),
+      el("button", { className: "mini perigo", textContent: "Apagar", onclick: () => { if (confirm("Apagar esta pergunta?")) { t.perguntas.splice(iq, 1); renderTemas(); marcar(true); } } })));
+  const texto = el("textarea", { value: q.p, placeholder: "Escreva a pergunta…", oninput: (e) => { q.p = e.target.value; marcar(true); } });
+  const nota = el("input", { value: q.nota || "", placeholder: "Observação (opcional). Ex.: Por exemplo: descansar o suficiente…", oninput: (e) => { q.nota = e.target.value; marcar(true); } });
+  const refs = el("div");
+  q.refs.forEach((r, ir) => refs.append(renderRef(q, r, ir)));
+  const add = el("button", { className: "mini", textContent: "+ Referência", onclick: () => { q.refs.push({ tipo: "biblia", livro: 40, cap: 1, v1: 1, v2: null, texto: "" }); renderTemas(); marcar(true); } });
+  return el("div", { className: "pergunta" }, cab, texto, el("div", { style: "height:6px" }), nota, refs, el("div", { style: "height:6px" }), add);
+}
+
+const TIPOS = [["biblia", "Texto bíblico"], ["sentinela", "A Sentinela"], ["pub", "Publicação"], ["link", "Outro link"]];
+const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+
+function renderRef(q, r, ir) {
+  const linkInfo = el("div", { className: "ref-link" });
+  const textoInp = el("input", { value: r.texto || "", placeholder: "Texto que aparece no guia" });
+  const sugerido = () => D.textoSugerido(r);
+  let ultimoSugerido = sugerido();
+  const atualizar = () => {
+    const novo = sugerido();
+    // o texto acompanha a escolha, a não ser que a pessoa tenha escrito outro
+    if (!r.texto || r.texto === ultimoSugerido) { r.texto = novo; textoInp.value = novo; }
+    ultimoSugerido = novo;
+    const u = D.linkDe(r);
+    linkInfo.replaceChildren(u ? el("a", { href: u, target: "_blank", rel: "noopener", textContent: "Testar link ↗" }) : el("span", { textContent: "Preencha os campos para gerar o link" }));
+    linkInfo.classList.toggle("ruim", !u);
+    marcar(true);
+  };
+  textoInp.oninput = () => { r.texto = textoInp.value; marcar(true); };
+
+  const tipo = el("select", { onchange: (e) => {
+    const t = e.target.value;
+    Object.keys(r).forEach((k) => k !== "texto" && delete r[k]);
+    r.tipo = t; r.texto = "";
+    if (t === "biblia") Object.assign(r, { livro: 40, cap: 1, v1: 1, v2: null });
+    if (t === "sentinela") Object.assign(r, { ano: new Date().getFullYear(), mes: new Date().getMonth() + 1 });
+    if (t === "pub") Object.assign(r, { codigo: "lmd" });
+    if (t === "link") Object.assign(r, { url: "" });
+    r.texto = D.textoSugerido(r);
+    renderTemas(); marcar(true);
+  } }, ...TIPOS.map(([v, n]) => el("option", { value: v, textContent: n, selected: r.tipo === v })));
+
+  const num = (campo, ph, min = 1) => el("input", { type: "number", inputMode: "numeric", min, value: r[campo] ?? "", placeholder: ph,
+    oninput: (e) => { r[campo] = e.target.value ? Number(e.target.value) : null; atualizar(); } });
+
+  let campos;
+  if (r.tipo === "biblia") {
+    const livro = el("select", { className: "meio", onchange: (e) => { r.livro = Number(e.target.value); atualizar(); } },
+      ...D.LIVROS.map((n, i) => el("option", { value: i + 1, textContent: n, selected: r.livro === i + 1 })));
+    campos = [livro, num("cap", "Cap."), el("span"), num("v1", "Vers."), num("v2", "até (opc.)")];
+    campos[2].hidden = true;
+  } else if (r.tipo === "sentinela") {
+    const mes = el("select", { className: "meio", onchange: (e) => { r.mes = Number(e.target.value); atualizar(); } },
+      ...MESES.map((m, i) => el("option", { value: i + 1, textContent: m, selected: r.mes === i + 1 })));
+    campos = [mes, num("ano", "Ano", 1950)];
+    campos[1].classList.add("meio");
+  } else if (r.tipo === "pub") {
+    const conhecida = D.PUBLICACOES.some((p) => p.codigo === r.codigo);
+    const outro = el("input", { className: "meio", value: conhecida ? "" : (r.codigo || ""), placeholder: "Código (ex.: lmd)", hidden: conhecida,
+      oninput: (e) => { r.codigo = e.target.value.trim().toLowerCase(); atualizar(); } });
+    const sel = el("select", { className: conhecida ? "largo" : "meio", onchange: (e) => {
+      if (e.target.value === "__outra") { outro.hidden = false; sel.className = "meio"; r.codigo = ""; outro.focus(); }
+      else { outro.hidden = true; sel.className = "largo"; r.codigo = e.target.value; }
+      atualizar();
+    } }, ...D.PUBLICACOES.map((p) => el("option", { value: p.codigo, textContent: p.nome, selected: p.codigo === r.codigo })),
+      el("option", { value: "__outra", textContent: "Outra (digitar o código)…", selected: !conhecida }));
+    campos = [sel, outro];
+  } else {
+    campos = [el("input", { className: "largo", type: "url", value: r.url || "", placeholder: "https://…",
+      oninput: (e) => { r.url = e.target.value.trim(); atualizar(); } })];
+  }
+
+  const corpo = el("div", { className: "ref-corpo" },
+    el("div", { className: "ref-campos" }, ...campos),
+    el("div", { style: "height:6px" }), textoInp, linkInfo);
+  const apagar = el("button", { className: "mini perigo", textContent: "✕", title: "Tirar referência", onclick: () => { q.refs.splice(ir, 1); renderTemas(); marcar(true); } });
+  // mostra o link já ao abrir (sem marcar alteração)
+  const u = D.linkDe(r);
+  linkInfo.replaceChildren(u ? el("a", { href: u, target: "_blank", rel: "noopener", textContent: "Testar link ↗" }) : el("span", { textContent: "Preencha os campos para gerar o link" }));
+  linkInfo.classList.toggle("ruim", !u);
+  return el("div", { className: "ref" }, tipo, corpo, apagar);
+}
+
+$("novoTema").onclick = () => { G.temas.push({ tema: "Novo tema", perguntas: [{ p: "", refs: [] }] }); renderTemas(); marcar(true); };
+
+// ---------- salvar ----------
+function problemas() {
+  const erros = [];
+  if (!G.titulo?.trim()) erros.push("O guia precisa de um título.");
+  if (!/^[a-z0-9-]+$/.test(G.id || "")) erros.push("O código do guia só pode ter letras minúsculas, números e hífen.");
+  if (!G.temas.length) erros.push("Coloque pelo menos um tema.");
+  G.temas.forEach((t, i) => {
+    if (!t.tema?.trim()) erros.push(`O tema ${i + 1} está sem nome.`);
+    t.perguntas.forEach((q) => { if (!q.p?.trim()) erros.push(`Há uma pergunta vazia no tema “${t.tema || i + 1}”.`); });
+  });
+  return erros;
+}
+
+$("salvar").onclick = async () => {
+  const erros = problemas();
+  if (erros.length) { alert("Antes de salvar:\n\n• " + erros.join("\n• ")); return; }
+  // limpa: tira perguntas sem referências vazias, guarda só o necessário
+  const limpo = JSON.parse(JSON.stringify(G));
+  limpo.temas.forEach((t) => t.perguntas.forEach((q) => {
+    q.p = q.p.trim(); if (!q.nota?.trim()) delete q.nota;
+    q.refs = (q.refs || []).filter((r) => D.linkDe(r) || r.texto?.trim());
+  }));
+  const json = JSON.stringify(limpo);
+  $("salvar").disabled = true; $("status").textContent = "Salvando…";
+  try {
+    await setDoc(doc(db, "guias", "atual"), { json, atualizado: serverTimestamp(), por: usuario.email });
+    await addDoc(collection(db, "guias", "atual", "versoes"), { json, em: serverTimestamp(), por: usuario.email, titulo: limpo.titulo });
+    G = limpo; renderTemas(); marcar(false);
+    $("status").textContent = "Publicado ✓ — o guia já mostra a versão nova";
+    carregarVersoes();
+  } catch (e) {
+    $("status").textContent = "Não foi possível salvar (" + (e.code || e.message) + ")";
+  } finally { $("salvar").disabled = false; }
+};
+
+// ---------- editores ----------
+function renderEditores() {
+  const ul = $("listaEditores");
+  ul.replaceChildren(el("li", {}, el("span", { textContent: DONO + " (dona)" })));
+  editores.forEach((e, i) => ul.append(el("li", {}, el("span", { textContent: e }),
+    el("button", { className: "mini perigo", textContent: "Remover", onclick: () => salvarEditores(editores.filter((_, k) => k !== i), `Remover ${e} dos editores?`) }))));
+}
+async function salvarEditores(lista, pergunta) {
+  if (pergunta && !confirm(pergunta)) return;
+  try {
+    await setDoc(doc(db, "config", "editores"), { emails: lista });
+    editores = lista; renderEditores();
+  } catch (e) { alert("Não foi possível atualizar os editores (" + (e.code || e.message) + ")"); }
+}
+$("addEditor").onclick = () => {
+  const e = $("novoEditor").value.trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) { alert("Digite um e-mail válido."); return; }
+  if (e === DONO || editores.includes(e)) { alert("Esse e-mail já pode editar."); return; }
+  $("novoEditor").value = "";
+  salvarEditores([...editores, e]);
+};
+
+// ---------- versões ----------
+async function carregarVersoes() {
+  const ul = $("listaVersoes");
+  try {
+    const s = await getDocs(query(collection(db, "guias", "atual", "versoes"), orderBy("em", "desc"), limit(15)));
+    if (s.empty) { ul.replaceChildren(el("li", {}, el("span", { textContent: "Nenhuma versão salva ainda." }))); return; }
+    ul.replaceChildren(...s.docs.map((d) => {
+      const v = d.data();
+      const quando = v.em?.toDate ? v.em.toDate().toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "agora";
+      return el("li", {}, el("span", { textContent: `${quando} · ${v.por || ""}` }),
+        el("button", { className: "mini", textContent: "Carregar", onclick: () => {
+          if (pendente && !confirm("Trocar pelo conteúdo desta versão? As alterações não salvas serão perdidas.")) return;
+          G = JSON.parse(v.json); renderTudo(); marcar(true);
+          $("status").textContent = "Versão carregada — clique em Salvar e publicar para voltar a ela";
+        } }));
+    }));
+  } catch { ul.replaceChildren(el("li", {}, el("span", { textContent: "Não foi possível carregar as versões." }))); }
+}
+</script>
+</body>
+</html>

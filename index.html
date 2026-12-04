@@ -123,9 +123,51 @@
   .aviso.mostra { opacity: 1; transform: translateX(-50%) translateY(0); }
   .rodape { color: var(--suave); font-size: 13px; margin-top: 40px; border-top: 1px solid var(--linha); padding-top: 16px; }
 
+  /* carrossel: só no celular */
+  .tema-tag, .navegar, .pontos, .pergunta.fim { display: none; }
+  .pergunta h2 { margin-top: 10px; }
+  @media (max-width: 700px) {
+    .abertura-in { padding: 22px 16px 18px; }
+    .intro { font-size: 15px; }
+    .nome, .lembrete { margin-bottom: 18px; }
+    #guia {
+      display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 16px;
+      margin: 0 -16px; padding: 0 16px; scroll-padding: 0 16px; scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    #guia::-webkit-scrollbar { display: none; }
+    .pergunta {
+      flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; margin: 0;
+      background: var(--faixa); border-radius: 8px; padding: 16px;
+    }
+    .pergunta h2 { display: none; }
+    .tema-tag {
+      display: block; margin: 0 0 10px; font-size: 12px; font-weight: 700;
+      letter-spacing: .08em; text-transform: uppercase; color: var(--link);
+    }
+    .pergunta textarea { min-height: 34vh; background: var(--campo); }
+    .pergunta.fim { display: flex; flex-direction: column; justify-content: center; gap: 12px; text-align: center; }
+    .fim-titulo { font-size: 26px; font-weight: 700; margin: 0; }
+    .fim-texto { margin: 0 0 6px; color: var(--suave); }
+    .navegar { display: flex; align-items: center; gap: 10px; margin: 14px 0 8px; }
+    .navegar button { flex: 1; }
+    .navegar span { min-width: 72px; text-align: center; font-size: 14px; color: var(--suave); }
+    .pontos { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .ponto { width: 10px; height: 10px; padding: 0; border-radius: 50%; border: 0; background: var(--linha); }
+    .ponto.feita { background: var(--ok); }
+    .ponto.atual { background: var(--link); transform: scale(1.35); }
+    /* no celular, a barra de baixo fica só com os botões de salvar */
+    #baixar { display: none; }
+  }
   @media (max-width: 520px) {
     .acoes-in button { flex: 1 1 auto; padding: 9px 8px; font-size: 14px; }
     .salvo { width: 100%; text-align: center; margin: 0; }
+  }
+  @media print {
+    #guia { display: block !important; overflow: visible !important; margin: 0 !important; padding: 0 !important; }
+    .pergunta { background: none !important; padding: 0 !important; }
+    .pergunta h2 { display: block !important; }
+    .tema-tag, .navegar, .pontos, .pergunta.fim { display: none !important; }
   }
 
   @media print {
@@ -164,6 +206,12 @@
   <p class="lembrete">💡 Suas respostas ficam guardadas neste celular. Para ter uma cópia segura, toque em <strong>Baixar PDF</strong> ao terminar. Dica: no menu do navegador, use <strong>“Adicionar à tela inicial”</strong> para abrir o guia como um app.</p>
 
   <div id="guia"></div>
+  <nav class="navegar" aria-label="Navegar entre as perguntas">
+    <button type="button" id="anterior">‹ Anterior</button>
+    <span id="contador">1 de 11</span>
+    <button type="button" id="proxima" class="principal">Próxima ›</button>
+  </nav>
+  <div class="pontos" id="pontos"></div>
 
   <p class="rodape">Toque nas referências para abrir o texto bíblico ou a publicação. As respostas ficam salvas só neste aparelho; use “Baixar PDF” para guardar ou enviar uma cópia.</p>
 </main>
@@ -233,15 +281,21 @@ let n = 0;
 
 const guia = $("guia");
 for (const sec of GUIA) {
-  const s = document.createElement("section");
-  const h = document.createElement("h2");
-  h.textContent = sec.tema;
-  s.append(h);
-  for (const q of sec.perguntas) {
+  sec.perguntas.forEach((q, iq) => {
     n++;
     const id = "q" + n;
     const div = document.createElement("div");
     div.className = "pergunta";
+    // no computador o tema aparece como título antes da 1ª pergunta; no celular, em todo cartão
+    if (iq === 0) {
+      const h = document.createElement("h2");
+      h.textContent = sec.tema;
+      div.append(h);
+    }
+    const tag = document.createElement("p");
+    tag.className = "tema-tag";
+    tag.textContent = sec.tema;
+    div.append(tag);
     const lab = document.createElement("label");
     lab.htmlFor = id;
     const num = document.createElement("span"); num.className = "num"; num.textContent = n + ".";
@@ -265,18 +319,68 @@ for (const sec of GUIA) {
     ta.placeholder = "Escreva sua resposta…";
     ta.value = dados[id] || "";
     div.append(ta);
-    s.append(div);
+    guia.append(div);
     campos.push({ id, n, tema: sec.tema, q, ta, div });
-  }
-  guia.append(s);
+  });
 }
+// último cartão (só no celular): resumo e PDF
+const fim = document.createElement("div");
+fim.className = "pergunta fim";
+fim.innerHTML = `<p class="tema-tag">Concluir</p><p class="fim-titulo">Pronto!</p>
+  <p class="fim-texto" id="fimTexto"></p>
+  <button class="principal" type="button" id="baixarFim">Baixar PDF</button>
+  <button type="button" id="voltarInicio">Rever do início</button>`;
+guia.append(fim);
 $("nome").value = dados.nome || "";
+
+// ---- carrossel (celular) ----
+const slides = [...guia.children];
+const pontos = slides.map((_, i) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "ponto"; b.setAttribute("aria-label", i < campos.length ? `Pergunta ${i + 1}` : "Concluir");
+  b.onclick = () => irPara(i);
+  $("pontos").append(b);
+  return b;
+});
+const emCarrossel = () => getComputedStyle(guia).overflowX === "auto";
+let atual = 0;
+function irPara(i, suave = true) {
+  atual = Math.max(0, Math.min(slides.length - 1, i));
+  guia.scrollTo({ left: slides[atual].offsetLeft - guia.offsetLeft, behavior: suave ? "smooth" : "auto" });
+}
+function marcarAtual() {
+  const i = Math.round(guia.scrollLeft / guia.clientWidth);
+  if (i === atual && pontos[i].classList.contains("atual")) return;
+  atual = i;
+  pontos.forEach((p, k) => p.classList.toggle("atual", k === i));
+  $("contador").textContent = i < campos.length ? `${i + 1} de ${campos.length}` : "Concluir";
+  $("anterior").disabled = i === 0;
+  $("proxima").textContent = i >= campos.length - 1 ? (i === campos.length ? "Fim" : "Concluir ›") : "Próxima ›";
+  $("proxima").disabled = i === slides.length - 1;
+  try { localStorage.setItem(CHAVE + "-cartao", String(i)); } catch {}
+}
+guia.addEventListener("scroll", () => requestAnimationFrame(marcarAtual), { passive: true });
+$("anterior").onclick = () => irPara(atual - 1);
+$("proxima").onclick = () => irPara(atual + 1);
+$("voltarInicio").onclick = () => irPara(0);
+// volta para o cartão onde a pessoa parou
+addEventListener("load", () => {
+  let salvo = 0;
+  try { salvo = parseInt(localStorage.getItem(CHAVE + "-cartao")) || 0; } catch {}
+  if (emCarrossel() && salvo) irPara(salvo, false);
+  marcarAtual();
+});
+addEventListener("resize", () => { if (emCarrossel()) irPara(atual, false); });
 
 function atualizarProgresso() {
   const feitas = campos.filter((c) => c.ta.value.trim()).length;
   campos.forEach((c) => c.div.classList.toggle("feita", !!c.ta.value.trim()));
   $("progresso").textContent = `${feitas} de ${campos.length} respondidas`;
   $("barra").style.width = (100 * feitas / campos.length) + "%";
+  $("fimTexto").textContent = feitas === campos.length
+    ? "Você respondeu todas as 11 perguntas. Baixe o PDF para guardar uma cópia."
+    : `Você respondeu ${feitas} de ${campos.length} perguntas. Pode voltar quando quiser: suas respostas ficam guardadas.`;
+  pontos.forEach((p, i) => p.classList.toggle("feita", i < campos.length && !!campos[i].ta.value.trim()));
 }
 
 let timer;
@@ -366,7 +470,7 @@ function baixarPDF() {
   aviso("PDF baixado");
 }
 
-$("baixar").onclick = () => { try { baixarPDF(); } catch (e) { aviso("Não foi possível gerar o PDF"); } };
+$("baixar").onclick = $("baixarFim").onclick = () => { try { baixarPDF(); } catch (e) { aviso("Não foi possível gerar o PDF"); } };
 $("copiar").onclick = async () => {
   try { await navigator.clipboard.writeText(textoRespostas()); aviso("Respostas copiadas"); }
   catch { aviso("Não foi possível copiar"); }

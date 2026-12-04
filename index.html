@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guia de estudo – Reunião com os pioneiros</title>
+<meta name="description" content="Guia de estudo para responder: recapitulação da reunião especial com os pioneiros e missionários em campo 2025-2026.">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  /* visual limpo: fundo claro, texto cinza-escuro, links azuis, seções em cinza suave */
+  :root {
+    --fundo: #ffffff;
+    --faixa: #f4f4f4;
+    --texto: #333333;
+    --suave: #626262;
+    --link: #4a6da7;
+    --link-hover: #2f4f86;
+    --linha: #d9d9d9;
+    --campo: #ffffff;
+    --foco: #4a6da7;
+    --ok: #3a7d44;
+    --botao: #4a6da7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-tema="claro"]) {
+      --fundo: #1c1c1c;
+      --faixa: #262626;
+      --texto: #e4e4e4;
+      --suave: #a8a8a8;
+      --link: #8fa9d8;
+      --link-hover: #b3c6e8;
+      --linha: #3c3c3c;
+      --campo: #222222;
+      --foco: #8fa9d8;
+      --ok: #7cc489;
+      --botao: #5b7fbd;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--fundo); color: var(--texto);
+    font: 16px/1.6 "Noto Sans", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { color: var(--link-hover); text-decoration: underline; }
+
+  /* cabeçalho simples */
+  .topo { position: sticky; top: 0; z-index: 5; background: var(--fundo); border-bottom: 1px solid var(--linha); }
+  .topo-in { max-width: 820px; margin: 0 auto; padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+  .topo-titulo { font-weight: 600; font-size: 15px; }
+  .progresso { margin-left: auto; font-size: 14px; color: var(--suave); white-space: nowrap; }
+  .barra { height: 3px; background: var(--faixa); }
+  .barra span { display: block; height: 100%; width: 0; background: var(--link); transition: width .3s; }
+
+  /* faixa de abertura */
+  .abertura { background: var(--faixa); }
+  .abertura-in { max-width: 820px; margin: 0 auto; padding: 36px 16px 32px; }
+  .rotulo { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--suave); margin: 0 0 8px; }
+  h1 { font-size: clamp(28px, 6vw, 40px); line-height: 1.15; font-weight: 700; margin: 0 0 14px; }
+  .intro { margin: 0 0 10px; max-width: 64ch; }
+  .destaque { margin: 0; font-weight: 600; }
+
+  main { max-width: 820px; margin: 0 auto; padding: 28px 16px 140px; }
+
+  .nome { display: block; margin: 0 0 32px; max-width: 420px; }
+  .nome span { display: block; font-size: 14px; color: var(--suave); margin-bottom: 6px; }
+  input, textarea {
+    width: 100%; font: inherit; color: inherit; background: var(--campo);
+    border: 1px solid var(--linha); border-radius: 4px;
+  }
+  input { padding: 10px 12px; }
+
+  .lembrete {
+    margin: 0 0 32px; padding: 12px 14px; font-size: 14px; color: var(--texto);
+    background: var(--faixa); border-left: 3px solid var(--link); border-radius: 4px;
+  }
+  section { margin: 0 0 36px; }
+  h2 {
+    font-size: 20px; font-weight: 700; margin: 0 0 18px; padding-bottom: 8px;
+    border-bottom: 1px solid var(--linha);
+  }
+  .pergunta { margin: 0 0 26px; }
+  .pergunta label { display: flex; gap: 10px; font-weight: 600; font-size: 17px; }
+  .num { min-width: 2.4em; color: var(--suave); white-space: nowrap; }
+  .ref { margin: 6px 0 10px calc(2.4em + 10px); font-size: 15px; color: var(--suave); }
+  .ref a { font-style: normal; }
+  .ref .sep { color: var(--suave); }
+  textarea {
+    display: block; min-height: 120px; margin-top: 10px; padding: 12px 14px;
+    resize: vertical; field-sizing: content;
+  }
+  input:focus, textarea:focus { outline: 2px solid var(--foco); outline-offset: 1px; border-color: transparent; }
+  .pergunta.feita .num { color: var(--ok); }
+  .pergunta.feita .num::after { content: " ✓"; }
+
+  /* barra de ações fixa embaixo */
+  .acoes { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: var(--fundo); border-top: 1px solid var(--linha); }
+  .acoes-in {
+    max-width: 820px; margin: 0 auto; padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  }
+  button {
+    font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+    padding: 9px 16px; border-radius: 4px; border: 1px solid var(--linha);
+    background: var(--fundo); color: var(--link);
+  }
+  button.principal { background: var(--botao); border-color: var(--botao); color: #fff; }
+  button:hover { filter: brightness(.95); }
+  button:disabled { opacity: .6; cursor: wait; }
+  .salvo { font-size: 13px; color: var(--suave); margin-right: auto; }
+  .aviso {
+    position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%) translateY(16px);
+    background: var(--texto); color: var(--fundo); padding: 10px 16px; border-radius: 4px;
+    font-size: 14px; opacity: 0; pointer-events: none; transition: .25s; max-width: calc(100% - 32px);
+  }
+  .aviso.mostra { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .rodape { color: var(--suave); font-size: 13px; margin-top: 40px; border-top: 1px solid var(--linha); padding-top: 16px; }
+
+  @media (max-width: 520px) {
+    .acoes-in button { flex: 1 1 auto; padding: 9px 8px; font-size: 14px; }
+    .salvo { width: 100%; text-align: center; margin: 0; }
+  }
+
+  @media print {
+    .topo, .acoes, .aviso, .rodape { display: none !important; }
+    .abertura { background: none; }
+    main, .abertura-in { padding: 0 0 12px; max-width: none; }
+    textarea { min-height: 80px; break-inside: avoid; }
+    .pergunta { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="topo-in">
+    <span class="topo-titulo">Guia de estudo</span>
+    <span class="progresso" id="progresso">0 de 11 respondidas</span>
+  </div>
+  <div class="barra"><span id="barra"></span></div>
+</header>
+
+<div class="abertura">
+  <div class="abertura-in">
+    <p class="rotulo">Reunião com os pioneiros · 2025-2026</p>
+    <h1>Guia de estudo – Reunião com os pioneiros</h1>
+    <p class="intro">Esta reunião é uma recapitulação da reunião especial com os pioneiros e missionários em campo de 2025-2026, realizada em conjunto com a assembleia de circuito.</p>
+    <p class="destaque">Fique à vontade para trazer suas anotações dessa reunião.</p>
+  </div>
+</div>
+
+<main>
+  <label class="nome">
+    <span>Seu nome (opcional, aparece no PDF)</span>
+    <input id="nome" type="text" autocomplete="name" placeholder="Ex.: Maria">
+  </label>
+
+  <p class="lembrete">💡 Suas respostas ficam guardadas neste celular. Para ter uma cópia segura, toque em <strong>Baixar PDF</strong> ao terminar. Dica: no menu do navegador, use <strong>“Adicionar à tela inicial”</strong> para abrir o guia como um app.</p>
+
+  <div id="guia"></div>
+
+  <p class="rodape">Toque nas referências para abrir o texto bíblico ou a publicação. As respostas ficam salvas só neste aparelho; use “Baixar PDF” para guardar ou enviar uma cópia.</p>
+</main>
+
+<div class="acoes">
+  <div class="acoes-in">
+    <span class="salvo" id="salvo">As respostas são salvas automaticamente</span>
+    <button class="principal" id="baixar">Baixar PDF</button>
+    <button id="copiar">Copiar</button>
+    <button id="whats">WhatsApp</button>
+    <button id="limpar">Limpar</button>
+  </div>
+</div>
+<div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+// Links: textos bíblicos e publicações abrem no jw.org (o "finder" redireciona para o lugar certo)
+const BIBLIA = (cod, texto) => ({ t: texto, u: `https://www.jw.org/finder?wtlocale=T&prefer=lang&pub=nwtsty&bible=${cod}` });
+const PUB = (q, texto) => ({ t: texto, u: `https://www.jw.org/finder?wtlocale=T&${q}` });
+const W2503 = (t) => PUB("pub=w&issue=202503", t);
+const W2005 = (t) => PUB("pub=w&issue=202005", t);
+const LMD = (t) => PUB("pub=lmd", t);
+
+const GUIA = [
+  { tema: "Brandura e humildade", perguntas: [
+    { p: "Mesmo quando as pessoas parecem não nos ouvir, como nossa brandura e humildade podem ajudar a atraí-las à verdade?",
+      r: [W2503("w25.03 16 § 7"), LMD("Ame as Pessoas — Faça Discípulos, lição 4, ponto 5")] },
+  ]},
+  { tema: "Paz na congregação", perguntas: [
+    { p: "Como a congregação se beneficia quando tomamos a iniciativa de resolver conflitos de forma humilde?",
+      r: [BIBLIA("40005023-40005024", "Mateus 5:23, 24"), W2005("w20.05 19 § 5")] },
+    { p: "Por que é importante restaurar a paz rapidamente?" },
+  ]},
+  { tema: "Força interior", perguntas: [
+    { p: "Por que a brandura é um sinal de força interior?", r: [BIBLIA("55002024-55002025", "2 Timóteo 2:24, 25")] },
+    { p: "Quando somos insultados ou perseguidos, como a humildade nos ajuda?",
+      r: [BIBLIA("60002021-60002023", "Leia 1 Pedro 2:21-23"), W2005("w20.05 18 §§ 8-10")] },
+  ]},
+  { tema: "Coisas mais importantes", perguntas: [
+    { p: "Que ajustes você fez para ‘se certificar de quais são as coisas mais importantes’?",
+      r: [BIBLIA("50001010", "Filipenses 1:10")],
+      nota: "Por exemplo: descansar o suficiente, manter a vida simples ou cumprir diligentemente sua designação." },
+    { p: "Como fazer isso tem reanimado você?" },
+  ]},
+  { tema: "Programação e estudos", perguntas: [
+    { p: "Como você tem ajustado sua programação para alcançar mais pessoas?" },
+    { p: "Como podemos manter nossos estudos bíblicos simples e agradáveis para os nossos estudantes e para nós mesmos?",
+      r: [LMD("Ame as Pessoas — Faça Discípulos, lição 11, ponto 3")] },
+  ]},
+  { tema: "Contentamento e perdão", perguntas: [
+    { p: "Como o contentamento nos ajuda a continuar ativos espiritualmente?",
+      r: [BIBLIA("40006011", "Mateus 6:11"), BIBLIA("54006006-54006007", "1 Timóteo 6:6, 7")] },
+    { p: "Depois de termos nos arrependido de erros do passado, por que é importante confiar na promessa de Jeová de nos perdoar de verdade?",
+      r: [BIBLIA("19130004", "Salmo 130:4"), BIBLIA("23055007", "Isaías 55:7")] },
+  ]},
+];
+
+const CHAVE = "guia-pioneiros-2026";
+const $ = (id) => document.getElementById(id);
+const ler = () => { try { return JSON.parse(localStorage.getItem(CHAVE)) || {}; } catch { return {}; } };
+const gravar = (d) => { try { localStorage.setItem(CHAVE, JSON.stringify(d)); return true; } catch { return false; } };
+
+const dados = ler();
+const campos = [];
+let n = 0;
+
+const guia = $("guia");
+for (const sec of GUIA) {
+  const s = document.createElement("section");
+  const h = document.createElement("h2");
+  h.textContent = sec.tema;
+  s.append(h);
+  for (const q of sec.perguntas) {
+    n++;
+    const id = "q" + n;
+    const div = document.createElement("div");
+    div.className = "pergunta";
+    const lab = document.createElement("label");
+    lab.htmlFor = id;
+    const num = document.createElement("span"); num.className = "num"; num.textContent = n + ".";
+    const txt = document.createElement("span"); txt.textContent = q.p;
+    lab.append(num, txt);
+    div.append(lab);
+    if (q.r || q.nota) {
+      const r = document.createElement("p");
+      r.className = "ref";
+      (q.r || []).forEach((ref, i) => {
+        if (i) { const sp = document.createElement("span"); sp.className = "sep"; sp.textContent = "; "; r.append(sp); }
+        const a = document.createElement("a");
+        a.href = ref.u; a.target = "_blank"; a.rel = "noopener"; a.textContent = ref.t;
+        r.append(a);
+      });
+      if (q.nota) r.append(document.createTextNode((q.r ? " — " : "") + q.nota));
+      div.append(r);
+    }
+    const ta = document.createElement("textarea");
+    ta.id = id;
+    ta.placeholder = "Escreva sua resposta…";
+    ta.value = dados[id] || "";
+    div.append(ta);
+    s.append(div);
+    campos.push({ id, n, tema: sec.tema, q, ta, div });
+  }
+  guia.append(s);
+}
+$("nome").value = dados.nome || "";
+
+function atualizarProgresso() {
+  const feitas = campos.filter((c) => c.ta.value.trim()).length;
+  campos.forEach((c) => c.div.classList.toggle("feita", !!c.ta.value.trim()));
+  $("progresso").textContent = `${feitas} de ${campos.length} respondidas`;
+  $("barra").style.width = (100 * feitas / campos.length) + "%";
+}
+
+let timer;
+function salvar() {
+  const d = { nome: $("nome").value };
+  campos.forEach((c) => (d[c.id] = c.ta.value));
+  $("salvo").textContent = gravar(d) ? "Salvo neste aparelho ✓" : "Não foi possível salvar neste navegador";
+}
+document.addEventListener("input", () => {
+  atualizarProgresso();
+  $("salvo").textContent = "Salvando…";
+  clearTimeout(timer);
+  timer = setTimeout(salvar, 400);
+});
+atualizarProgresso();
+
+function aviso(msg) {
+  const a = $("aviso");
+  a.textContent = msg;
+  a.classList.add("mostra");
+  clearTimeout(a._t);
+  a._t = setTimeout(() => a.classList.remove("mostra"), 2400);
+}
+
+const refsTexto = (q) => [ (q.r || []).map((r) => r.t).join("; "), q.nota || "" ].filter(Boolean).join(" — ");
+
+function textoRespostas() {
+  const nome = $("nome").value.trim();
+  const linhas = ["*Guia de estudo – Reunião com os pioneiros*"];
+  if (nome) linhas.push("Nome: " + nome);
+  for (const c of campos) linhas.push("", `*${c.n}. ${c.q.p}*`, c.ta.value.trim() || "(sem resposta)");
+  return linhas.join("\n");
+}
+
+// PDF gerado no próprio aparelho (nada é enviado a servidor)
+function baixarPDF() {
+  if (!window.jspdf) { aviso("Sem conexão para gerar o PDF. Usando a impressão."); window.print(); return; }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: "mm", format: "a4" });
+  // as fontes padrão do PDF não têm alguns símbolos: troca por equivalentes
+  const limpo = (s) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/—/g, "-").replace(/–/g, "-").replace(/…/g, "...").replace(/§/g, "§");
+  const M = 18, L = 210 - 2 * M, ALT = 297;
+  let y = 20;
+  const quebra = (h) => { if (y + h > ALT - 16) { doc.addPage(); y = 20; } };
+  const bloco = (texto, tam, estilo, cor, entre = 1.5) => {
+    doc.setFont("helvetica", estilo); doc.setFontSize(tam); doc.setTextColor(...cor);
+    const linhas = doc.splitTextToSize(limpo(texto), L);
+    const lh = tam * 0.42;
+    for (const ln of linhas) { quebra(lh); doc.text(ln, M, y); y += lh; }
+    y += entre;
+  };
+
+  bloco("GUIA DE ESTUDO", 9, "bold", [98, 98, 98], 1);
+  bloco("Guia de estudo – Reunião com os pioneiros", 18, "bold", [40, 40, 40], 2);
+  const nome = $("nome").value.trim();
+  if (nome) bloco("Nome: " + nome, 11, "normal", [60, 60, 60], 1);
+  bloco("Recapitulação da reunião especial com os pioneiros e missionários em campo de 2025-2026, realizada em conjunto com a assembleia de circuito.", 10, "normal", [98, 98, 98], 4);
+
+  let temaAtual = "";
+  for (const c of campos) {
+    if (c.tema !== temaAtual) {
+      temaAtual = c.tema;
+      quebra(14); y += 2;
+      bloco(c.tema.toUpperCase(), 10, "bold", [74, 109, 167], 0.5);
+      doc.setDrawColor(217, 217, 217); doc.line(M, y, M + L, y); y += 4;
+    }
+    quebra(16);
+    bloco(`${c.n}. ${c.q.p}`, 11, "bold", [40, 40, 40], 0.5);
+    const refs = refsTexto(c.q);
+    if (refs) bloco(refs, 9, "italic", [110, 110, 110], 1.5);
+    const resp = c.ta.value.trim();
+    if (resp) {
+      bloco(resp, 11, "normal", [30, 30, 30], 5);
+    } else {
+      // linhas em branco para responder à mão
+      for (let i = 0; i < 3; i++) { quebra(8); y += 7; doc.setDrawColor(200, 200, 200); doc.line(M, y, M + L, y); }
+      y += 6;
+    }
+  }
+  const total = doc.getNumberOfPages();
+  for (let i = 1; i <= total; i++) {
+    doc.setPage(i); doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(140, 140, 140);
+    doc.text(`Página ${i} de ${total}`, 210 - M, ALT - 10, { align: "right" });
+  }
+  const arquivo = "guia-de-estudo-pioneiros" + (nome ? "-" + nome.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") : "") + ".pdf";
+  doc.save(arquivo);
+  aviso("PDF baixado");
+}
+
+$("baixar").onclick = () => { try { baixarPDF(); } catch (e) { aviso("Não foi possível gerar o PDF"); } };
+$("copiar").onclick = async () => {
+  try { await navigator.clipboard.writeText(textoRespostas()); aviso("Respostas copiadas"); }
+  catch { aviso("Não foi possível copiar"); }
+};
+$("whats").onclick = () => window.open("https://wa.me/?text=" + encodeURIComponent(textoRespostas()), "_blank", "noopener");
+$("limpar").onclick = () => {
+  if (!confirm("Apagar todas as respostas deste aparelho?")) return;
+  campos.forEach((c) => (c.ta.value = ""));
+  $("nome").value = "";
+  salvar();
+  atualizarProgresso();
+  aviso("Respostas apagadas");
+};
+
+// permite abrir sem internet e instalar na tela inicial (só funciona em https)
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>

@@ -421,51 +421,83 @@ function baixarPDF() {
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   // as fontes padrão do PDF não têm alguns símbolos: troca por equivalentes
-  const limpo = (s) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/—/g, "-").replace(/–/g, "-").replace(/…/g, "...").replace(/§/g, "§");
-  const M = 18, L = 210 - 2 * M, ALT = 297;
-  let y = 20;
-  const quebra = (h) => { if (y + h > ALT - 16) { doc.addPage(); y = 20; } };
-  const bloco = (texto, tam, estilo, cor, entre = 1.5) => {
-    doc.setFont("helvetica", estilo); doc.setFontSize(tam); doc.setTextColor(...cor);
-    const linhas = doc.splitTextToSize(limpo(texto), L);
-    const lh = tam * 0.42;
-    for (const ln of linhas) { quebra(lh); doc.text(ln, M, y); y += lh; }
-    y += entre;
+  const limpo = (s) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[—–]/g, "-").replace(/…/g, "...");
+  const AZUL = [74, 109, 167], ESCURO = [40, 40, 40], CINZA = [110, 110, 110], BORDA = [205, 205, 205];
+  const M = 18, L = 210 - 2 * M, ALT = 297, BAIXO = ALT - 18;
+  const LH = (tam) => tam * 0.3528 * 1.35; // altura da linha em mm
+  let y = 18;
+  const novaPagina = () => { doc.addPage(); y = 18; };
+  const cabe = (h) => { if (y + h > BAIXO) novaPagina(); };
+  const fonte = (tam, estilo, cor) => { doc.setFont("helvetica", estilo); doc.setFontSize(tam); doc.setTextColor(...cor); };
+  // escreve um parágrafo: a linha base fica abaixo do topo, então nada se sobrepõe
+  const texto = (t, tam, estilo, cor, { x = M, w = L, depois = 2 } = {}) => {
+    fonte(tam, estilo, cor);
+    const linhas = doc.splitTextToSize(limpo(t), w);
+    for (const ln of linhas) { cabe(LH(tam)); y += LH(tam); doc.text(ln, x, y - LH(tam) * 0.28); }
+    y += depois;
   };
 
-  bloco("GUIA DE ESTUDO", 9, "bold", [98, 98, 98], 1);
-  bloco("Guia de estudo – Reunião com os pioneiros", 18, "bold", [40, 40, 40], 2);
+  // cabeçalho
+  doc.setFillColor(244, 244, 244); doc.rect(0, 0, 210, 12, "F");
+  fonte(8, "bold", CINZA); doc.text("GUIA DE ESTUDO", M, 8);
+  y = 22;
+  texto("Guia de estudo - Reunião com os pioneiros", 18, "bold", ESCURO, { depois: 3 });
   const nome = $("nome").value.trim();
-  if (nome) bloco("Nome: " + nome, 11, "normal", [60, 60, 60], 1);
-  bloco("Recapitulação da reunião especial com os pioneiros e missionários em campo de 2025-2026, realizada em conjunto com a assembleia de circuito.", 10, "normal", [98, 98, 98], 4);
+  if (nome) texto("Nome: " + nome, 11, "bold", AZUL, { depois: 2 });
+  texto("Recapitulação da reunião especial com os pioneiros e missionários em campo de 2025-2026, realizada em conjunto com a assembleia de circuito.", 10, "normal", CINZA, { depois: 6 });
 
   let temaAtual = "";
   for (const c of campos) {
+    // espaço que a pergunta precisa (texto + começo da caixa)
+    const resp = c.ta.value.trim();
+    fonte(11, "normal", ESCURO);
+    const linhasResp = resp ? doc.splitTextToSize(limpo(resp), L - 8) : [];
+    const altCaixa = resp ? linhasResp.length * LH(11) + 6 : 24;
+    const precisa = LH(11) * 2 + 8 + Math.min(altCaixa, 40);
     if (c.tema !== temaAtual) {
       temaAtual = c.tema;
-      quebra(14); y += 2;
-      bloco(c.tema.toUpperCase(), 10, "bold", [74, 109, 167], 0.5);
-      doc.setDrawColor(217, 217, 217); doc.line(M, y, M + L, y); y += 4;
+      cabe(11.5 + precisa); // a faixa do tema nunca fica sozinha no pé da página
+      doc.setFillColor(...AZUL); doc.roundedRect(M, y, L, 7.5, 1.5, 1.5, "F");
+      fonte(9.5, "bold", [255, 255, 255]); doc.text(c.tema.toUpperCase(), M + 4, y + 5);
+      y += 7.5 + 4;
     }
-    quebra(16);
-    bloco(`${c.n}. ${c.q.p}`, 11, "bold", [40, 40, 40], 0.5);
+    // pergunta + referências
+    cabe(precisa);
+    texto(`${c.n}. ${c.q.p}`, 11, "bold", ESCURO, { depois: 0.5 });
     const refs = refsTexto(c.q);
-    if (refs) bloco(refs, 9, "italic", [110, 110, 110], 1.5);
-    const resp = c.ta.value.trim();
+    if (refs) texto(refs, 8.5, "italic", CINZA, { depois: 1.5 });
+    y += 1;
+    // caixa da resposta (quebra de página se a resposta for longa)
     if (resp) {
-      bloco(resp, 11, "normal", [30, 30, 30], 5);
+      fonte(11, "normal", [30, 30, 30]);
+      let i = 0;
+      while (i < linhasResp.length) {
+        const cabemLinhas = Math.max(1, Math.floor((BAIXO - y - 6) / LH(11)));
+        const parte = linhasResp.slice(i, i + cabemLinhas);
+        const h = parte.length * LH(11) + 6;
+        doc.setDrawColor(...BORDA); doc.setLineWidth(0.3); doc.roundedRect(M, y, L, h, 1.5, 1.5, "S");
+        fonte(11, "normal", [30, 30, 30]);
+        parte.forEach((ln, k) => doc.text(ln, M + 4, y + 3 + (k + 1) * LH(11) - LH(11) * 0.28));
+        y += h; i += parte.length;
+        if (i < linhasResp.length) novaPagina();
+      }
     } else {
-      // linhas em branco para responder à mão
-      for (let i = 0; i < 3; i++) { quebra(8); y += 7; doc.setDrawColor(200, 200, 200); doc.line(M, y, M + L, y); }
-      y += 6;
+      doc.setDrawColor(...BORDA); doc.setLineWidth(0.3); doc.roundedRect(M, y, L, 24, 1.5, 1.5, "S");
+      doc.setDrawColor(225, 225, 225);
+      for (let k = 1; k <= 3; k++) doc.line(M + 4, y + k * 6.5, M + L - 4, y + k * 6.5);
+      y += 24;
     }
+    y += 7;
   }
+
   const total = doc.getNumberOfPages();
   for (let i = 1; i <= total; i++) {
-    doc.setPage(i); doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(140, 140, 140);
-    doc.text(`Página ${i} de ${total}`, 210 - M, ALT - 10, { align: "right" });
+    doc.setPage(i); fonte(8, "normal", [150, 150, 150]);
+    doc.setDrawColor(230, 230, 230); doc.line(M, ALT - 13, 210 - M, ALT - 13);
+    doc.text("Guia de estudo - Reunião com os pioneiros", M, ALT - 8);
+    doc.text(`Página ${i} de ${total}`, 210 - M, ALT - 8, { align: "right" });
   }
-  const arquivo = "guia-de-estudo-pioneiros" + (nome ? "-" + nome.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") : "") + ".pdf";
+  const arquivo = "guia-de-estudo-pioneiros" + (nome ? "-" + nome.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") : "") + ".pdf";
   doc.save(arquivo);
   aviso("PDF baixado");
 }

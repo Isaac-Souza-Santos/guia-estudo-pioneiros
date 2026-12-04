@@ -1,5 +1,5 @@
 // Guarda a página para abrir sem internet. Troque a versão ao atualizar o guia.
-const CACHE = "guia-v2";
+const CACHE = "guia-v3";
 const ARQUIVOS = ["./", "./index.html", "./manifest.webmanifest", "./icone-192.png", "./icone-512.png",
   "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"];
 self.addEventListener("install", (e) => {
